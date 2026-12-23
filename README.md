@@ -53,7 +53,7 @@ Ranges come from resampling whole matches, because overs of one match are not in
 
 ## What went wrong
 
-We also built a ball-by-ball model: outcome chances for every delivery, solved exactly over every ball, wicket and run. It beat the simple curve on 2024 (log loss 0.287 against 0.298) and lost on 2025 and 2026 (0.321 against 0.297). It was overconfident, and as a rain rule it was no better than the table from the 1990s. The site uses the simple curve. The model is still in `analysis/chase.py`.
+We also built a ball-by-ball model: outcome chances for every delivery, solved exactly over every ball, wicket and run. It beat the simple curve on 2024 (log loss 0.287 against 0.298) and lost on 2025 and 2026 (0.321 against 0.297). It was overconfident, and as a rain rule it was no better than the existing table. The site uses the simple curve. The model is still in `analysis/chase.py`.
 
 ## What we have not shown
 
