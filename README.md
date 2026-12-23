@@ -1,5 +1,7 @@
 # Clear Lead
 
+Live: https://boytiger-1.github.io/clear-lead/
+
 Rain shouldn't pick the winner.
 
 ![Home page: the 2024 World Cup final with the covers pulled over it after six overs](docs/home-1440.png)
