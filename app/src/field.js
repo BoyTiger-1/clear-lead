@@ -16,7 +16,7 @@ export class Field {
   size() { const r = this.cv.getBoundingClientRect(); if (!r.width || !r.height) return; const d = Math.min(devicePixelRatio || 1, 2); this.w = r.width; this.h = r.height; this.d = d; this.cv.width = Math.round(r.width * d); this.cv.height = Math.round(r.height * d); this.bg = null; this.layer = null; this.draw(); this.o.onSize?.(); }
   x(k) { const [a, b] = this.o.pad; return a + (this.w - a - b) * k / 20; }
   over(x) { const [a, b] = this.o.pad; return (x - a) / (this.w - a - b) * 20; }
-  y(l) { const m = this.h * this.o.mid, up = m - 24, dn = this.h - m - 24, r = this.o.unit || Math.min(up, dn); return m - Math.max(-dn, Math.min(up, l / this.o.span * r)); }
+  y(l, free) { const m = this.h * this.o.mid, up = m - 24, dn = this.h - m - 24, r = this.o.unit || Math.min(up, dn); if (free) return m - l / this.o.span * r; return m - Math.max(-dn, Math.min(up, l / this.o.span * r)); }
   set(s, jump) {
     const from = this.shown; Object.assign(this.s, s); if ('worms' in s) this.layer = null; const to = this.s.stop;
     cancelAnimationFrame(this.raf); if (jump || calm.matches || Math.abs(from - to) < .01) { this.shown = to; return this.draw(); }
@@ -33,7 +33,7 @@ export class Field {
     for (let x = 0; x < W; x++) { const st = Math.floor(this.over(x)), odd = ((st % 2) + 2) % 2, b = odd ? [42, 121, 66] : [30, 103, 54], u = (x * 7919) & 0xffff; for (let y = 0; y < H; y++) { const n = N[(u + (y >> 2) * 131 + ((x >> 1) & 1) * 977) & 0xffff] * .75 + N[(x * 31 + y * 57) & 0xffff] * .35, i = (y * W + x) * 4; p[i] = b[0] + n; p[i + 1] = b[1] + n * 1.25; p[i + 2] = b[2] + n * .8; p[i + 3] = 255; } }
     g.putImageData(im, 0, 0); return c;
   }
-  line(g, pts, upto) { let started = false; for (let k = 0; k < pts.length; k++) { if (pts[k] == null) continue; if (k > upto) { const j = k - 1; if (pts[j] != null && j < upto) { const f = upto - j; g.lineTo(this.x(upto), this.y(pts[j] + (pts[k] - pts[j]) * f)); } break; } started ? g.lineTo(this.x(k), this.y(pts[k])) : g.moveTo(this.x(k), this.y(pts[k])); started = true; } }
+  line(g, pts, upto, free) { let started = false; const Y = v => this.y(v, free); for (let k = 0; k < pts.length; k++) { if (pts[k] == null) continue; if (k > upto) { const j = k - 1; if (pts[j] != null && j < upto) { const f = upto - j; g.lineTo(this.x(upto), Y(pts[j] + (pts[k] - pts[j]) * f)); } break; } started ? g.lineTo(this.x(k), Y(pts[k])) : g.moveTo(this.x(k), Y(pts[k])); started = true; } }
   draw() {
     if (!this.w) return; const g = this.cv.getContext('2d'), { s, w, h, d } = this, k = this.shown; this.bg ??= this.grass(); g.setTransform(d, 0, 0, d, 0, 0); g.drawImage(this.bg, 0, 0, w, h);
     const m = this.y(0), many = s.worms.length > 6;
@@ -45,11 +45,11 @@ export class Field {
     }
     g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(this.x(0), m); g.lineTo(this.x(20), m); g.stroke();
     g.lineJoin = g.lineCap = 'round';
-    for (const q of s.worms) { g.beginPath(); this.line(g, q.pts, many ? s.stop : k); g.strokeStyle = q.color || '#fff'; g.globalAlpha = q.alpha ?? 1; g.lineWidth = q.width || 5; g.stroke(); } g.globalAlpha = 1;
+    for (const q of s.worms) { g.beginPath(); this.line(g, q.pts, many ? s.stop : k, many); g.strokeStyle = q.color || '#fff'; g.globalAlpha = q.alpha ?? 1; g.lineWidth = q.width || 5; g.stroke(); } g.globalAlpha = 1;
     if (!many) for (const q of s.worms) { let i = Math.min(Math.floor(k + 1e-6), q.pts.length - 1); if (q.pts[i] != null) { const x = this.x(Math.min(k, q.pts.length - 1)), y = this.y(q.pts[i]); this.ball(g, x - (k < 20 ? 15 : 8), y, 11, q.mark || '#fff'); } }
     for (const q of s.dots || []) this.ball(g, this.x(q.k), this.y(q.l), q.r || 9, q.fill || '#fff', q.ring, q.hollow);
     if (k < 19.98) this.covers(g, this.x(k), w, h);
-    if (s.sides) { g.font = "500 16px 'Host Grotesk Variable',system-ui,sans-serif"; g.fillStyle = '#fff'; g.save(); g.beginPath(); g.rect(0, 0, this.x(k), h); g.clip(); const L = this.o.label ?? 18; g.lineWidth = 6; g.strokeStyle = '#1f6a38'; for (const [t, y] of [['↑ ' + s.sides[0], m - 44], ['↓ ' + s.sides[1], m + 56]]) { g.strokeText(t, L, y); g.fillText(t, L, y); } g.restore(); }
+    if (s.sides && this.x(k) > 200) { g.font = "500 16px 'Host Grotesk Variable',system-ui,sans-serif"; g.fillStyle = '#fff'; g.save(); g.beginPath(); g.rect(0, 0, this.x(k), h); g.clip(); const L = this.o.label ?? 18; g.lineWidth = 6; g.strokeStyle = '#1f6a38'; for (const [t, y] of [['↑ ' + s.sides[0], m - 44], ['↓ ' + s.sides[1], m + 56]]) { g.strokeText(t, L, y); g.fillText(t, L, y); } g.restore(); }
     this.onEdge?.(k < 19.98 ? this.x(k) : w);
   }
   ball(g, x, y, r, fill, ring, hollow) { g.beginPath(); g.arc(x, y + 2, r + 1, 0, 7); g.fillStyle = 'rgba(0,20,8,.35)'; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = hollow ? '#1d6636' : fill; g.fill(); if (hollow) { g.strokeStyle = fill; g.lineWidth = 3; g.stroke(); } else { g.save(); g.clip(); g.strokeStyle = 'rgba(20,60,35,.55)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x - r * 1.25, y, r * 1.2, -1, 1); g.moveTo(x + r * .1, y); g.arc(x + r * 1.25, y, r * 1.2, 2.1, 4.2); g.stroke(); g.restore(); } if (ring) { g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke(); } }

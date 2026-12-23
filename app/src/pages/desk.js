@@ -12,10 +12,11 @@ export default function (main, { q }) {
 <div><label for="i-who">Level</label><select id="i-who" data-k="who"><option value="women">Women’s T20</option><option value="men">Men’s T20</option></select></div></div>
 <label for="i-sure" style="margin-top:18px">How sure before it counts as clear?</label><select id="i-sure" data-k="sure"><option value="70">7 times in 10</option><option value="75">3 times in 4</option><option value="80">8 times in 10 (suggested)</option><option value="85">17 times in 20</option><option value="90">9 times in 10</option></select>
 <p class="err" role="alert"></p><div class="row"><button type="button" id="sample">Use a real example</button><button type="button" class="quiet" id="keep">Save</button><button type="button" class="quiet" id="link">Copy link</button></div><div class="saved"></div></form>
-<section class="stage"><canvas id="f" aria-hidden="true"></canvas><div class="verdict" aria-live="polite"></div></section></div>
+<section class="stage"><canvas id="f" aria-hidden="true"></canvas><div class="under"></div><div class="verdict" aria-live="polite"></div></section></div>
 <section class="sheet tarp" id="sheet" hidden></section>`);
   $('#i-who').value = s.who; $('#i-sure').value = String(s.sure);
   const F = new Field($('#f'), { mid: .42, span: 36, label: 24 }), ink = inked(F, $('#f'), [$('header'), $('.verdict')]);
+  const under = $('.under'), put = () => { const x = F.x(F.s.stop); under.style.left = x + 44 + 'px'; under.hidden = !under.innerHTML || F.w - x < 300; }; F.o.onSize = put;
   function read() { $$('[data-k]').forEach(e => { s[e.dataset.k] = e.value.trim(); e.removeAttribute('aria-invalid'); }); }
   function check() {
     const int = (k, lo, hi, m) => { const v = Number(s[k]); if (s[k] === '' || !Number.isInteger(v) || v < lo || v > hi) { $(`[data-k=${k}]`).setAttribute('aria-invalid', 'true'); throw new Error(m); } return v; };
@@ -23,7 +24,7 @@ export default function (main, { q }) {
     return { first, overs, n, r: int('r', 0, 400, 'Runs should be a whole number.'), w: int('w', 0, 9, 'Wickets lost should be from 0 to 9.') };
   }
   function show(quiet) {
-    read(); const err = $('.err'), out = $('.verdict'), sheet = $('#sheet'); err.textContent = ''; const need = ['first', 'ov', 'r', 'w'];
+    read(); under.innerHTML = ''; put(); const err = $('.err'), out = $('.verdict'), sheet = $('#sheet'); err.textContent = ''; const need = ['first', 'ov', 'r', 'w'];
     if (need.some(k => s[k] === '')) { F.set({ worms: [], stop: 20, sides: null, who: s.who, sure: s.sure / 100, band: true }); out.innerHTML = need.every(k => s[k] === '') ? '<h2>Inside the dark zone, it is too close to call.</h2><p>Early in the chase it takes a lead of about 11 runs to be fairly sure. Near the end, five or six will do.</p>' : '<h2>Keep going.</h2><p>Fill in the total, overs, runs and wickets.</p>'; sheet.hidden = true; ink.sync(); return; }
     let v; try { v = check(); } catch (e) { err.textContent = e.message; return; }
     const { first, overs, n, r, w } = v, A = s.a || 'The first side', B = s.b || 'The chasing side', T = target(first, overs), P = par(first, n, w, overs), lead = r - P, su = s.sure / 100, full = overs === 20;
@@ -34,6 +35,7 @@ export default function (main, { q }) {
     else if (n < 30) out.innerHTML = `<h2>Too early for a result.</h2><p>${esc(B)} have faced ${ov(n)} overs. Under the usual rule a match needs five. Par now is ${P}; ${esc(B)} are ${r}.</p>`;
     else if (!full) out.innerHTML = `<h2>${lead ? `${esc(ahead)} ${s[lead > 0 ? 'b' : 'a'] ? 'are' : 'is'} ${Math.abs(lead)} ahead.` : 'Level.'}</h2><p>Target ${T} from ${overs} overs. Par now is ${P}. We have not tested clear leads in shortened chases, so this page will not say whether this one is enough.</p>`;
     else out.innerHTML = `<h2>${isClear ? `Clear lead: ${esc(ahead)}.` : 'Not clear. Wait if you can.'}</h2><p>${lead ? `${esc(ahead)} ${ahead.startsWith('The ') ? 'is' : 'are'} ${runs(Math.abs(lead))} ahead of par (${P}).` : `Scores are level with par (${P}).`} A clear lead here is ${nd}. In past matches like this, the side ${lead ? 'in front' : 'chasing'} went on to win about ${pct(lp)} of the time.</p>`;
+    const k1 = Math.floor(n / 6) + 1; if (full && r < T && n >= 24 && k1 < 20) { const p1 = par(first, k1 * 6, w), z = p1 + clear(k1 * 6, su, s.who)[0]; under.innerHTML = `<b>After over ${k1}, if no one is out</b>${p1} is level.<br>${z >= T ? 'Only a win' : z} is clear.`; } put();
     sheet.hidden = r >= T; if (r < T) table(v, A, B, T, su, full);
     if (!quiet) history.replaceState(null, '', '#/desk?' + new URLSearchParams(s)); ink.sync();
   }
