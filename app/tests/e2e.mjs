@@ -1,8 +1,8 @@
-// Browser tests. Needs the built site on URL (default the preview on 5115) and Chromium (CHROME=path).
+// Browser tests. Needs the built site on URL (default the preview on 5134) and Chromium (CHROME=path).
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const URL = process.env.URL || 'http://localhost:5115/', b = await chromium.launch({ executablePath: process.env.CHROME }); let pass = 0, fail = 0; const errors = [];
+const URL = process.env.URL || 'http://localhost:5134/', b = await chromium.launch({ executablePath: process.env.CHROME }); let pass = 0, fail = 0; const errors = [];
 const open = async (r = '', o = {}) => { const c = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, ...o }), p = await c.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text())); p.on('request', q => { if (!q.url().startsWith(URL) && !/^(data|blob):/.test(q.url())) errors.push('outside request ' + q.url()); }); await p.goto(URL + '#/' + r); await p.waitForSelector('main[data-ready]'); return p; };
 const done = p => p.context().close(), txt = (p, s) => p.locator(s).first().innerText(), only = process.argv[2];
 const t = async (n, f) => { if (only && !n.includes(only)) return; try { await f(); pass++; console.log('ok   ' + n); } catch (e) { fail++; console.log('FAIL ' + n + '\n     ' + e.message.split('\n').slice(0, 5).join('\n     ')); } };

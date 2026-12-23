@@ -7,7 +7,7 @@ Node 20.19 or newer.
     npm run build
     npm run preview
 
-Open http://localhost:5115/. The build in `app/dist` uses relative paths, so any static host will do. It must be served over http; opening the file directly will not work.
+Open http://localhost:5134/. The build in `app/dist` uses relative paths, so any static host will do. It must be served over http; opening the file directly will not work.
 
 ## Tests
 
