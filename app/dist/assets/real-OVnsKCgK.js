@@ -1,1 +1,0 @@
-var e=async e=>{e.innerHTML=`<h1>real</h1>`};export{e as default};

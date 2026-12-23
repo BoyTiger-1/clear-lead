@@ -9,7 +9,7 @@ export default async function (main, { args }) {
   html(main, `<div class="split rp"><aside class="side tarp"><h1>What if it had rained?</h1><label for="q">Team, event or year</label><input id="q" type="search" autocomplete="off" placeholder="India 2024">
 <label for="kind" style="margin-top:14px">Show</label><select id="kind"><option value="">All finished matches</option><option value="turn">Matches where rain could have named the wrong team</option><option value="final">Finals</option><option value="intl">Internationals</option></select><p class="n" role="status"></p><ul class="list"></ul></aside>
 <section class="stage"><canvas id="f" aria-hidden="true"></canvas><div class="mtitle"><p class="when"></p><h2 class="who"></h2></div>${handle('Rain stops play after over')}<div class="verdict" aria-live="polite"></div><button class="share">Copy link</button></section></div>`);
-  const F = new Field($('#f'), { mid: .5, span: 40, min: 5, label: 24, onStop: k => go(k), onSize: () => put() }), grip = $('.grip'), ink = inked(F, $('#f'), [$('.mtitle'), $('.verdict')]);
+  const F = new Field($('#f'), { mid: .5, span: 40, min: 5, label: 24, onStop: k => go(k), onSize: () => put() }), grip = $('.grip'), ink = inked(F, $('#f'), [$('header'), $('.mtitle'), $('.verdict')]);
   const put = () => { grip.style.transform = `translateX(${F.x(stop)}px)`; };
   function go(k, quiet) {
     stop = k; const W = winner(m), o = m.overs[k], done = k >= 20 || !o || o[0] > m.first || o[1] > 9; F.set({ worms: [{ pts: leads(m, par) }], stop: k, sides: [m.chase + ' ahead', m.bat + ' ahead'] }); put(); grip.setAttribute('aria-valuenow', k); grip.setAttribute('aria-valuetext', done ? 'match finished' : 'over ' + k);
