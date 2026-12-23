@@ -1,0 +1,1 @@
+var e=async e=>{e.innerHTML=`<h1>learn</h1>`};export{e as default};

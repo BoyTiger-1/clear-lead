@@ -1,0 +1,1 @@
+var e=async e=>{e.innerHTML=`<h1>proof</h1>`};export{e as default};
