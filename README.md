@@ -2,13 +2,30 @@
 
 Live: https://boytiger-1.github.io/clear-lead/
 
-Rain shouldn't pick the winner.
+The scoreboard for rained-off cricket. Score the match, call the rain, keep the season.
 
-![Home page: the 2024 World Cup final with the covers pulled over it after six overs](docs/home-1440.png)
+![The ground: a scoreboard showing the 2024 World Cup final stopped by rain after six overs](docs/01-ground.png)
 
-When rain ends a cricket match, a formula compares the two sides and names a winner. Most women's T20 matches need only five overs of the second innings before that counts. We paused 1,073 finished matches at that point. In one of five, the side the formula had in front went on to lose.
+When rain ends a cricket match, a formula names the winner. Most women's T20 matches need only five overs of the second innings before that counts. We paused 1,073 finished matches at that point. In one of five, the side the formula had in front went on to lose.
 
-Clear Lead tells umpires, captains and leagues how far in front is far enough.
+Clear Lead gives the volunteer who keeps the score one place to run a season, with a tested answer to the question everyone asks when the covers come on: is this lead big enough?
+
+## What you can do
+
+| | |
+|---|---|
+| **Ground** | See a real final stopped by rain, then play on and find out who won. The pink card tells you what to do next. |
+| **Score** | Tap the runs, ball by ball, for both innings. Par, the lead and the clear lead update on the board. Everything can be undone. |
+| **Rain call** | Get the answer under your league's rule. Print the over-by-over par sheet. Record the result or hold the match for a reserve day. |
+| **Season** | Enter teams and get fixtures written. Table, calendar file with reminders, spreadsheet, backup and a read-only link to share. |
+| **Practice** | You are the umpire for ten real matches. Then compare your calls with today's rule and with the clear lead. |
+| **Programme** | Set the rule and see what it costs, take the wording, test it on your own season, read the proof. |
+
+![Rain call](docs/03-rain-call.png)
+
+![Season](docs/04-season.png)
+
+[docs/PRODUCT.md](docs/PRODUCT.md) follows one scorer through a week.
 
 ## The finding
 
@@ -23,18 +40,6 @@ Of 100 matches stopped somewhere between over 5 and over 19:
 A clear lead is a number of runs ahead of the existing par score: 11 after five overs, shrinking to between 4 and 6 by over 19. Asking for one beats waiting for ten overs on both counts. A league can add it without replacing the formula.
 
 These figures are from matches in 2025 and 2026. The leads were set on earlier ones.
-
-## What you can do with it
-
-- **Rain desk.** Type the score. It says whether the lead is clear, what the next over has to bring, and prints an over-by-over sheet for the dugout.
-- **Write the rule.** Set the minimum overs and how sure you want to be, see the cost in undecided matches, and copy the wording. You can test it on your own season from a spreadsheet or Cricsheet files.
-- **Replay a match.** Pull the covers over any of 3,282 finished women's T20s and see who would have been given the win.
-- **Real calls.** 22 matches that rain ended mid-chase, set against the clear lead. Eight were too close to call.
-- **New to cricket?** The one-minute version.
-
-![Rain desk](docs/desk-1440.png)
-
-![Write the rule](docs/league-1440.png)
 
 ## How it works
 
@@ -57,31 +62,35 @@ Ranges come from resampling whole matches, because overs of one match are not in
 
 We also built a ball-by-ball model: outcome chances for every delivery, solved exactly over every ball, wicket and run. It beat the simple curve on 2024 (log loss 0.287 against 0.298) and lost on 2025 and 2026 (0.321 against 0.297). It was overconfident, and as a rain rule it was no better than the existing table. The site uses the simple curve. The model is still in `analysis/chase.py`.
 
-## What we have not shown
+## Limits
 
 - We paused matches played in the dry. When teams expect rain they chase par on purpose, so a real lead may mean less than ours.
-- Shortened matches were not tested. The rain desk gives par for a shortened chase but will not call the lead clear.
+- Shortened chases were not tested. The rain call gives par for one but will not call a lead clear.
 - It works less well in domestic and franchise leagues, where 7.7% of clear leads were still wrong.
 - A clear lead can lose. India were eight ahead of par after 14 overs of the 2022 Commonwealth Games final, which counts as clear, and lost.
 - "Wrong" means the side went on to lose the real match. Nobody can know what would have happened in a match that rain ended.
 - We compared par with results across all years before splitting them. The curve and the model were fitted without 2025 or 2026.
+- The season lives in one browser, one season at a time. There is no sync, so keep a backup. The table does not work out net run rate.
 - No league, umpire or captain has used this yet.
 
-Men's leads need to be larger. The same test on 1,208 men's matches gave 14 and 13 runs after five overs, so a women's league should not copy a men's table.
+Men's leads need to be larger. The same test on 1,208 men's matches gave 14 and 13 runs after five overs, so a women's league should not copy a men's table. A season can be set to men's T20.
+
+The example season is the real Women's Premier League 2023, stopped on the morning of its final. The "Vale Women's League" in our pictures is made up.
 
 ## Run and test
 
-See [RUN.md](RUN.md). There are 17 unit tests, 24 browser checks and 10 analysis tests. One unit test makes the site's JavaScript reproduce the Python results exactly.
+See [RUN.md](RUN.md). There are 35 unit tests, 38 browser checks and 10 analysis tests. One unit test makes the site's JavaScript reproduce the Python results exactly, and one browser check looks for text on top of text on every page at six screen sizes.
 
 The browser checks ran in headless Chromium. Safari, Firefox and real phones are untested.
 
 ## Code
 
 - `analysis/` reads the matches, fits the curve and the model, and writes every number the site shows.
-- `app/src/core.js` is the rule itself, with no page code in it.
-- `app/src/field.js` draws the outfield. Twenty mown stripes are the twenty overs.
-- `app/src/pages/` has one file per page.
+- `app/src/core.js` is the rule itself. `app/src/season.js` is the ball log, the table, fixtures, files and links. Neither has page code in it.
+- `app/src/world.js` paints the ground, the pavilion and the scorer's table on a canvas. There are no image files.
+- `app/src/board.js` is the scoreboard. `app/src/pages/` has one file per page.
 - [IDEA.md](IDEA.md) covers the other questions we weighed up and earlier work.
+- [docs/BUSINESS.md](docs/BUSINESS.md) and [docs/FIRST_RUN.md](docs/FIRST_RUN.md).
 
 ## Data and licences
 
@@ -93,4 +102,4 @@ The browser checks ran in headless Chromium. Safari, Firefox and real phones are
 
 This project contains information from Cricsheet, made available under the Open Data Commons Attribution License. The files in `data/` and `app/public/data/` are derived from it and stay under that licence. Cricsheet withholds matches involving Afghanistan, so they are missing. The Hundred is left out because its innings are 100 balls.
 
-The code is MIT licensed. The Host Grotesk font is under the SIL Open Font License. Clear Lead is not connected with the ICC, the ECB or the makers of the DLS method.
+The code is MIT licensed. The Bevan, League Gothic and Cabin fonts are under the SIL Open Font License. Clear Lead is not connected with the ICC, the ECB or the makers of the DLS method.

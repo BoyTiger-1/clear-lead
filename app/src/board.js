@@ -19,3 +19,5 @@ export function wireTins(el, get, set, min = 5) {
   const hit = e => { const r = el.getBoundingClientRect(); return Math.ceil((e.clientX - r.left) / r.width * 20); }; let on = false; el.onpointerdown = e => { on = true; el.setPointerCapture(e.pointerId); go(hit(e)); }; el.onpointermove = e => on && go(hit(e)); el.onpointerup = el.onpointercancel = () => { on = false; };
 }
 export function paintTins(el, k, marks = {}, text) { el.setAttribute('aria-valuenow', k); el.setAttribute('aria-valuetext', text || `after over ${k}`); el.querySelectorAll('i').forEach((t, i) => { t.className = `${i + 1 <= k ? 'past' : ''} ${i + 1 === k ? 'now' : ''} ${marks[i + 1] || ''}`; }); }
+/** Paint a team name at a size that fits its row. */
+export const name = (el, t) => { el.textContent = t; el.style.setProperty('--n', t.length); };

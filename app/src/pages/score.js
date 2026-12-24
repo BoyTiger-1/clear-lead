@@ -23,7 +23,7 @@ export default function (main, { args, world, q }) {
   }
   function shell() {
     const [A, B] = S.batting(f);
-    html(main, `<div class="yard sc"><section class="board livb" aria-label="Scoreboard">${cap(esc(s.name), 1)}<div class="face"><div class="line1"><p class="tm"><small>Batting first</small><b>${esc(A)}</b></p>${plates('', 3, 'n1')}</div><div class="line1"><p class="tm"><small class="chasing"></small><b>${esc(B)}</b></p>${plates('', 3, 'n2')}</div>
+    html(main, `<div class="yard sc"><section class="board livb" aria-label="Scoreboard">${cap(esc(s.name), 1)}<div class="face"><div class="line1"><p class="tm"><small>Batting first</small><b style="--n:${A.length}">${esc(A)}</b></p>${plates('', 3, 'n1')}</div><div class="line1"><p class="tm"><small class="chasing"></small><b style="--n:${B.length}">${esc(B)}</b></p>${plates('', 3, 'n2')}</div>
 <div class="mid"><dl><div><dt>Total</dt><dd>${plates('', 3, 'xl tot')}</dd></div><div><dt>Wickets</dt><dd>${plates('', 2, 'xl wk')}</dd></div><div><dt>Overs</dt><dd>${plates('', 4, 'xl ovs')}</dd></div><div><dt>Rain par</dt><dd>${plates('', 3, 'xl pr')}</dd></div></dl></div>
 <div class="ropebox"></div><div class="this"><span>This over</span><ol></ol></div></div><div class="legs"><i></i><i></i><i></i></div></section>
 <section class="rack" aria-label="Score a ball"><div class="keys"></div></section><section class="say" aria-live="polite"></section></div>`); draw();
