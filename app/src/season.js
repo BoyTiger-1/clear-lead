@@ -72,7 +72,7 @@ export function rateFigures(f) {
   let t1 = { r: one.r, b: 120 }; const t2 = { r: two.r, b: two.w >= 10 || (!rained && two.r < T) ? quota : two.n };
   if (rained) t1 = { r: c.par, b: two.n }; // stopped by rain: par off the same balls
   else if (f.overs < 20) t1 = { r: T - 1, b: quota }; // a shortened chase: target less one off the chase's overs
-  return { [first]: { rf: t1.r, bf: t1.b, ra: t2.r, ba: t2.b }, [second]: { rf: t2.r, bf: t2.b, ra: t1.r, ba: t1.b } };
+  return { [first]: { rf: t1.r, bf: t1.b, ra: t2.r, ba: t2.b }, [second]: { rf: t2.r, bf: t2.b, ra: t1.r, ba: t1.b }, rained };
 }
 export const rate = x => x.bf && x.ba ? x.rf / (x.bf / 6) - x.ra / (x.ba / 6) : null;
 export const rateText = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(3);
