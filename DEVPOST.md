@@ -16,7 +16,7 @@ Clear Lead is for the volunteer who keeps the score in a small league. The site 
 
 - **Score** the match ball by ball. The board shows par, the lead and how big a lead has to be.
 - **Rain call.** When it rains, the match is already filled in. It says whether the lead is clear under your league's own rule, prints a par sheet and records the result.
-- **Season.** Type the team names and the fixtures are written. The table updates itself. There is a calendar file with reminders, a backup and a link to share.
+- **Season.** Type the team names and the fixtures are written. The table updates itself, with net run rate worked out the ICC way. When rain ends a chase, the side that batted first is given par off the same overs, and the working is shown team by team. There is a calendar file with reminders, a spreadsheet with every score, a backup and a link to share.
 - **Practice.** You are the umpire for ten real matches. Then see how today's rule and the clear lead did on the same ten.
 - **Programme.** Choose the rule, see how many matches it sends to the wrong side, and copy the wording into your playing conditions. The proof is there too, with 22 matches that rain really ended.
 
@@ -72,7 +72,7 @@ python, numpy, scipy, javascript, canvas, svg, vite, node.js, html5, css3, playw
 
 - Match data: Cricsheet, https://cricsheet.org, Open Data Commons Attribution License 1.0
 - Par table: Duckworth/Lewis Standard Edition, from the ECB's 2026 DLS methodology document
-- Five-over and ten-over minimums: ICC Women's T20 World Cup 2026 playing conditions
+- Five-over and ten-over minimums, and the net run rate rule (clause 16.10.7): ICC Women's T20 World Cup 2026 playing conditions
 - Earlier work: Roy 2026, A Fairness Audit of the Duckworth-Lewis-Stern Method, https://arxiv.org/abs/2609.04754; Preston and Thomas 2002; Carter and Guthrie 2004
 - Fonts: Bevan, League Gothic and Cabin, SIL Open Font License
 - The example season is the real Women's Premier League 2023. The Vale Women's League in the pictures is made up.

@@ -24,7 +24,7 @@ Each step feeds the next. The league's rule drives the live board. The board fil
 1. **Ground.** A real World Cup final, stopped by rain. Press Play on to see who really won. The pink card says what to do next.
 2. **Score.** Tap the runs. The board works out par, the lead and what a clear lead would be. Every tap can be undone.
 3. **Rain call.** The answer under the league's own rule, a par sheet to print, and a slip to record the result or hold the match for a reserve day.
-4. **Season.** Fixtures, results and the table, with a calendar file, spreadsheet, backup and a link to share.
+4. **Season.** Fixtures, results and the table, with net run rate and its working shown. A calendar file, a spreadsheet with every score, a backup and a link to share.
 5. **Practice.** Ten real matches, stopped. You make the call, then see who won and how the current rule and the clear lead did on the same ten. Or search all 3,282.
 6. **Programme.** Set the rule and see what it costs, read the proof, look at 22 real rain finishes, or learn cricket in a minute.
 
@@ -41,5 +41,5 @@ We believe most small leagues use paper or a scoring app, plus the official DLS 
 ## What it does not do
 
 - It is not official DLS software. Enter the official par if you have it.
-- It does not keep player statistics or net run rate.
+- It does not keep player statistics. Net run rate only counts matches that have a score.
 - It keeps one season at a time, in one browser. Moving to another device means a backup file.

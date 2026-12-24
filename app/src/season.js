@@ -62,11 +62,30 @@ export function roundRobin(teams, start, every = 7, time = '10:00') {
   for (let r = 0; r < n - 1; r++) { for (let i = 0; i < n / 2; i++) { const a = t[i], b = t[n - 1 - i]; if (a && b) out.push(newFixture({ date: d.toISOString().slice(0, 10), time, a: r % 2 ? b : a, b: r % 2 ? a : b })); } t.splice(1, 0, t.pop()); d.setUTCDate(d.getUTCDate() + every); }
   return out;
 }
-export function table(s) {
-  const T = new Map(s.teams.map(n => [n, { team: n, p: 0, w: 0, l: 0, t: 0, nr: 0, pts: 0 }]));
-  for (const f of s.fixtures) { if (f.status !== 'done' || !f.result || f.stage) continue; const A = T.get(f.a), B = T.get(f.b); if (!A || !B) continue; A.p++; B.p++; const x = f.result.winner; if (x === 'a' || x === 'b') { const [W, L] = x === 'a' ? [A, B] : [B, A]; W.w++; W.pts += 2; L.l++; } else { const k = x === 'tie' ? 't' : 'nr'; A[k]++; B[k]++; A.pts++; B.pts++; } }
-  return [...T.values()].sort((a, b) => b.pts - a.pts || b.w - a.w || a.team.localeCompare(b.team));
+/** Runs and balls for net run rate, by ICC rule 16.10.7 (Women's T20 World Cup 2026 playing conditions). null if the match does not count. */
+export function rateFigures(f) {
+  if (f.status !== 'done' || !f.result || f.result.winner === 'nr' || !f.bat) return null;
+  const one = tally(f.inn[0]), two = tally(f.inn[1]), first = f.bat, second = first === 'a' ? 'b' : 'a', quota = f.overs * 6;
+  if (!one.n || !two.n) return null;
+  const T = target(one.r, f.overs), c = f.result.rain && f.call, rained = !!c && c.kind !== 'won' && two.r < T;
+  // A chase that ended short of the target without rain was bowled out (or ran out of fit batters): it counts the full quota.
+  let t1 = { r: one.r, b: 120 }; const t2 = { r: two.r, b: two.w >= 10 || (!rained && two.r < T) ? quota : two.n };
+  if (rained) t1 = { r: c.par, b: two.n }; // stopped by rain: par off the same balls
+  else if (f.overs < 20) t1 = { r: T - 1, b: quota }; // a shortened chase: target less one off the chase's overs
+  return { [first]: { rf: t1.r, bf: t1.b, ra: t2.r, ba: t2.b }, [second]: { rf: t2.r, bf: t2.b, ra: t1.r, ba: t1.b } };
 }
+export const rate = x => x.bf && x.ba ? x.rf / (x.bf / 6) - x.ra / (x.ba / 6) : null;
+export const rateText = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(3);
+export function table(s) {
+  const T = new Map(s.teams.map(n => [n, { team: n, p: 0, w: 0, l: 0, t: 0, nr: 0, pts: 0, rf: 0, bf: 0, ra: 0, ba: 0, nrr: null }]));
+  for (const f of s.fixtures) { if (f.status !== 'done' || !f.result || f.stage) continue; const A = T.get(f.a), B = T.get(f.b); if (!A || !B) continue; A.p++; B.p++; const x = f.result.winner; if (x === 'a' || x === 'b') { const [W, L] = x === 'a' ? [A, B] : [B, A]; W.w++; W.pts += 2; L.l++; } else { const k = x === 'tie' ? 't' : 'nr'; A[k]++; B[k]++; A.pts++; B.pts++; }
+    const g = rateFigures(f); if (g) for (const [k, X] of [['a', A], ['b', B]]) for (const q of ['rf', 'bf', 'ra', 'ba']) X[q] += g[k][q]; }
+  for (const x of T.values()) x.nrr = rate(x);
+  const n = v => v ?? -Infinity;
+  return [...T.values()].sort((a, b) => b.pts - a.pts || b.w - a.w || (n(b.nrr) - n(a.nrr) || 0) || a.team.localeCompare(b.team));
+}
+/** League matches with a result but no score, so left out of net run rate. */
+export const unscored = s => s.fixtures.filter(f => f.status === 'done' && f.result && !f.stage && f.result.winner !== 'nr' && !rateFigures(f)).length;
 export const sorted = s => [...s.fixtures].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 /** The one thing to do next. */
 export function next(s, today) {
@@ -114,7 +133,12 @@ export function check(s) {
     return newFixture({ ...f, id: str(f.id) && /^[\w-]{1,20}$/.test(f.id) ? f.id : uid(), date: /^\d{4}-\d\d-\d\d$/.test(f.date) ? f.date : '', time: /^\d\d:\d\d$/.test(f.time) ? f.time : '', place: String(f.place || ''), stage: String(f.stage || ''), status: res ? 'done' : f.status === 'live' ? 'live' : 'todo', result: res, bat: ['a', 'b'].includes(f.bat) ? f.bat : null, turn: f.turn === 1 ? 1 : 0, overs: Number.isInteger(f.overs) && f.overs >= 5 && f.overs <= 20 ? f.overs : 20, inn: [inn(f.inn?.[0]), inn(f.inn?.[1])] }); });
   return { v: 1, name: s.name, teams: s.teams, who: s.who === 'men' ? 'men' : 'women', rule, ruleSet: s.ruleSet !== false, sample: !!s.sample, today: /^\d{4}-\d\d-\d\d$/.test(s.today) ? s.today : undefined, fixtures };
 }
-export const csv = s => ['date,time,place,team A,team B,stage,result,decided by rain', ...sorted(s).map(f => [f.date, f.time, f.place, f.a, f.b, f.stage, resultText(f), f.result?.rain ? 'yes' : ''].map(v => { v = String(v ?? ''); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(','))].join('\n');
+/** A side's score as the scorebook writes it, e.g. 131/6 (20). */
+export function scoreOf(f, side) {
+  if (!f.bat || f.status === 'todo') return ''; const i = f.inn[f.bat === side ? 0 : 1], t = tally(i); if (!t.n && !t.r && !t.w) return '';
+  return `${t.r}/${t.w} (${overs(t.n)})`;
+}
+export const csv = s => ['date,time,place,team A,team B,stage,team A score,team B score,result,decided by rain', ...sorted(s).map(f => [f.date, f.time, f.place, f.a, f.b, f.stage, scoreOf(f, 'a'), scoreOf(f, 'b'), resultText(f), f.result?.rain ? 'yes' : ''].map(v => { v = String(v ?? ''); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(','))].join('\n');
 
 /** The example: a real season from the match archive, stopped on the day of its final. */
 export function example(rows) {
